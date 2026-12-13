@@ -129,19 +129,31 @@ div[data-testid="stTextInput"] > label {{
     display: none !important;
 }}
 
-.search-shell {{
-    background-color: var(--periwinkle);
-    border-radius: 999px;
-    padding: 0.15rem 1rem;
-}}
-
-.search-shell div[data-testid="stTextInput"] > div > div {{
-    background: transparent !important;
+.search-pill-wrap div[data-testid="stTextInput"] > div > div {{
+    background-color: var(--periwinkle) !important;
     border: none !important;
+    border-radius: 999px !important;
+    padding: 0.25rem 1.2rem 0.25rem 2.75rem !important;
     box-shadow: none !important;
+    position: relative;
 }}
 
-.search-shell input {{
+.search-pill-wrap div[data-testid="stTextInput"] > div > div::before {{
+    content: "";
+    position: absolute;
+    left: 1.05rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23E8EAFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7.5'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    pointer-events: none;
+}}
+
+.search-pill-wrap input {{
     background: transparent !important;
     border: none !important;
     color: var(--ink) !important;
@@ -150,17 +162,9 @@ div[data-testid="stTextInput"] > label {{
     letter-spacing: 0.07em !important;
 }}
 
-.search-shell input::placeholder {{
+.search-pill-wrap input::placeholder {{
     color: #20204a !important;
     opacity: 0.9 !important;
-}}
-
-.search-icon {{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 42px;
-    font-size: 1.2rem;
 }}
 
         /* CATEGORY HEADINGS */
