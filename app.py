@@ -397,7 +397,7 @@ with search_col:
     st.markdown('<div class="search-pill-wrap">', unsafe_allow_html=True)
     search_query = st.text_input(
         "Search food or category",
-        placeholder="SEARCH FOOD/CATEGORY",
+        placeholder="SEARCH ITEM OR CATEGORY",
         label_visibility="collapsed",
         key="search_query",
     )
