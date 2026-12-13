@@ -1,5 +1,7 @@
 
 import os
+import base64
+import html
 import pandas as pd
 import streamlit as st
 
@@ -24,129 +26,173 @@ CATEGORIES = [
     "Coffee & Beverages",
 ]
 
-COLUMNS = ["Food Name", "Category", "Quantity", "Expiration Date"]
+COLUMNS = [
+    "Food Name",
+    "Category",
+    "Quantity",
+    "Expiration Date",
+]
+
+
+# -----------------------------
+# OPTIONAL CUSTOM FONT FILES
+# -----------------------------
+def load_font(filename):
+    path = os.path.join("assets", filename)
+
+    if os.path.exists(path):
+        with open(path, "rb") as font_file:
+            encoded = base64.b64encode(font_file.read()).decode()
+            return f"data:font/woff2;base64,{encoded}"
+
+    return None
+
+
+roca_font = load_font("RocaTwo.woff2")
+concretica_font = load_font("SKConcretica.woff2")
+
+font_css = ""
+
+if roca_font:
+    font_css += f"""
+    @font-face {{
+        font-family: 'Roca Two';
+        src: url('{roca_font}') format('woff2');
+        font-weight: normal;
+    }}
+    """
+
+if concretica_font:
+    font_css += f"""
+    @font-face {{
+        font-family: 'SK Concretica';
+        src: url('{concretica_font}') format('woff2');
+        font-weight: normal;
+    }}
+    """
 
 
 # -----------------------------
 # CUSTOM STYLING
 # -----------------------------
 st.markdown(
-    """
+    f"""
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Space+Mono:wght@400;700&display=swap');
+        {font_css}
 
-        :root {
-            --bg-cream: #FFF2E1;
-            --cobalt: #2A48A8;
-            --periwinkle: #9598FF;
-            --mint-card: #D8E7E7;
+        :root {{
+            --cream: #fff3e3;
+            --blue: #354eab;
+            --periwinkle: #9598ff;
+            --mint: #d8e7e7;
             --ink: #111111;
-        }
+        }}
 
         .stApp,
-        [data-testid="stAppViewContainer"] {
-            background-color: var(--bg-cream);
-            color: var(--ink);
-            font-family: 'Space Mono', monospace;
-        }
+        [data-testid="stAppViewContainer"] {{
+            background-color: var(--cream) !important;
+            color: var(--ink) !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+        }}
 
-        .block-container {
-            max-width: 980px;
-            padding-top: 2.2rem;
-            padding-bottom: 4rem;
-        }
+        .block-container {{
+            max-width: 980px !important;
+            padding-top: 1.5rem !important;
+            padding-bottom: 4rem !important;
+        }}
 
-        .hero-wrap {
+        /* MAIN TITLE */
+        .hero-wrap {{
+            border: 3px solid #a34be8;
             text-align: center;
-            margin-bottom: 1.8rem;
-        }
+            margin-bottom: 2rem;
+            padding: 0 0.4rem;
+        }}
 
-        .hero-title {
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 900;
-            font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-            line-height: 1.05;
-            color: var(--cobalt);
-            margin-bottom: 0.45rem;
-        }
+        .hero-title {{
+            font-family: 'Roca Two', Georgia, serif !important;
+            font-size: clamp(2.5rem, 6vw, 4.4rem) !important;
+            font-weight: 900 !important;
+            line-height: 1.05 !important;
+            color: var(--blue) !important;
+            margin: 0 !important;
+        }}
 
-        .hero-subtitle {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--ink);
-        }
+        .hero-subtitle {{
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-size: 0.8rem !important;
+            letter-spacing: 0.1em !important;
+            text-transform: uppercase !important;
+            color: var(--ink) !important;
+            margin: 0 !important;
+        }}
 
-        .category-heading {
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 800;
-            font-size: clamp(1.55rem, 2.8vw, 2.1rem);
-            color: var(--cobalt);
-            margin: 1.6rem 0 0.65rem 0.15rem;
-        }
+        /* CATEGORY HEADINGS */
+        .category-heading {{
+            font-family: 'Roca Two', Georgia, serif !important;
+            font-size: 2rem !important;
+            font-weight: 800 !important;
+            color: var(--blue) !important;
+            margin: 1rem 0 0.5rem 0.4rem !important;
+        }}
 
-        .inventory-card {
-            background-color: var(--mint-card);
+        /* SEARCH INPUT */
+        div[data-testid="stTextInput"] input {{
+            background-color: var(--periwinkle) !important;
+            color: var(--ink) !important;
+            border: none !important;
+            border-radius: 999px !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-size: 0.9rem !important;
+            letter-spacing: 0.06em !important;
+        }}
+
+        div[data-testid="stTextInput"] input::placeholder {{
+            color: #20204a !important;
+            opacity: 0.9 !important;
+        }}
+
+        /* INVENTORY CARD */
+        div[data-testid="stDataEditor"] {{
+            background-color: var(--mint) !important;
+            border-radius: 22px !important;
+            padding: 0.5rem !important;
+        }}
+
+        div[data-testid="stDataEditor"] * {{
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            color: var(--ink) !important;
+        }}
+
+        /* BUTTONS */
+        div[data-testid="stButton"] > button {{
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: var(--ink) !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.05em !important;
+        }}
+
+        div[data-testid="stButton"] > button:hover {{
+            color: var(--blue) !important;
+        }}
+
+        .no-match-box {{
+            background-color: var(--mint);
             border-radius: 22px;
-            padding: 1rem 1.2rem;
-            margin-bottom: 0.5rem;
-        }
+            padding: 1.4rem;
+            margin-top: 1rem;
+            font-family: 'SK Concretica', Arial, sans-serif;
+        }}
 
-        .table-header {
-            font-family: 'Space Mono', monospace;
+        /* BACK BUTTON */
+        .back-label {{
+            color: var(--blue);
+            font-family: 'SK Concretica', Arial, sans-serif;
             font-weight: 700;
-            font-size: 0.72rem;
-            text-align: center;
-            border-bottom: 2px solid #222;
-            padding-bottom: 0.65rem;
-        }
-
-        .inventory-row {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            padding-top: 0.7rem;
-            padding-bottom: 0.7rem;
-            border-bottom: 1px solid rgba(0,0,0,0.2);
-        }
-
-        div[data-testid="stTextInput"] input {
-            font-family: 'Space Mono', monospace;
-        }
-
-        div[data-testid="stButton"] > button {
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            color: var(--ink);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-        }
-
-        div[data-testid="stButton"] > button:hover {
-            color: var(--cobalt);
-            background: transparent;
-        }
-
-        div[data-testid="stFormSubmitButton"] > button {
-            background-color: var(--cobalt);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-family: 'Space Mono', monospace;
-            font-weight: 700;
-        }
-
-        .no-match-box {
-            background-color: var(--mint-card);
-            border-radius: 22px;
-            padding: 1.4rem 1.6rem;
-            margin-top: 1.5rem;
-            font-size: 0.85rem;
-        }
+        }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -168,6 +214,9 @@ def load_data():
                     else ""
                 )
 
+        df["Food Name"] = df["Food Name"].fillna("").astype(str)
+        df["Category"] = df["Category"].fillna("").astype(str)
+
         df["Quantity"] = (
             pd.to_numeric(df["Quantity"], errors="coerce")
             .fillna(0)
@@ -181,23 +230,28 @@ def load_data():
             .replace("", "ADD EXPIRATION")
         )
 
-        return df[COLUMNS]
+        return df[COLUMNS].reset_index(drop=True)
 
     return pd.DataFrame(columns=COLUMNS)
 
 
 def save_data(data):
-    data[COLUMNS].to_csv(FILE, index=False)
+    # Do not save unfinished blank rows to the CSV.
+    saved_data = data[
+        data["Food Name"].astype(str).str.strip() != ""
+    ].copy()
+
+    saved_data[COLUMNS].to_csv(FILE, index=False)
 
 
 if "inventory" not in st.session_state:
     st.session_state.inventory = load_data()
 
-if "active_add_category" not in st.session_state:
-    st.session_state.active_add_category = None
+if "editor_version" not in st.session_state:
+    st.session_state.editor_version = 0
 
-if "selected_item" not in st.session_state:
-    st.session_state.selected_item = None
+if "search_query" not in st.session_state:
+    st.session_state.search_query = ""
 
 inventory = st.session_state.inventory
 
@@ -210,7 +264,7 @@ st.markdown(
     <div class="hero-wrap">
         <h1 class="hero-title">Home Food Inventory</h1>
         <p class="hero-subtitle">
-            Check what ingredient is available and out of stock
+            CHECK WHAT INGREDIENT IS AVAILABLE AND OUT OF STOCK
         </p>
     </div>
     """,
@@ -219,322 +273,212 @@ st.markdown(
 
 
 # -----------------------------
-# SEARCH BAR
+# SEARCH BAR AND BACK BUTTON
 # -----------------------------
-_, search_col, _ = st.columns([0.12, 0.76, 0.12])
+if st.session_state.search_query.strip():
 
-with search_col:
-    search_query = st.text_input(
-        "Search food or category",
-        placeholder="SEARCH FOOD/CATEGORY",
-        label_visibility="collapsed",
-    )
+    if st.button("← BACK TO HOME", key="back_home"):
+        st.session_state.search_query = ""
+        st.rerun()
+
+search_query = st.text_input(
+    "Search food or category",
+    placeholder="🔍  SEARCH FOOD/CATEGORY",
+    label_visibility="collapsed",
+    key="search_query",
+)
 
 query = search_query.strip().casefold()
 
 
 # -----------------------------
-# CATEGORY SECTIONS
+# CATEGORY LIST
+# -----------------------------
+# Include any existing category not listed above
+# so that no previously saved items are hidden.
+all_categories = CATEGORIES.copy()
+
+for category in inventory["Category"].dropna().unique():
+    if category not in all_categories:
+        all_categories.append(category)
+
+
+# -----------------------------
+# CATEGORY TABLES
 # -----------------------------
 any_rendered = False
 
-for category in CATEGORIES:
+for category in all_categories:
 
     category_items = inventory[
         inventory["Category"] == category
-    ]
+    ].copy()
 
-    # Search by category or food name
+    # SEARCH FILTER
     if query:
+
         if query in category.casefold():
-            display_items = category_items
+            display_items = category_items.copy()
+
         else:
             display_items = category_items[
                 category_items["Food Name"]
                 .astype(str)
                 .str.casefold()
                 .str.contains(query, na=False)
-            ]
+            ].copy()
 
         if display_items.empty:
             continue
+
     else:
-        display_items = category_items
+        display_items = category_items.copy()
 
     any_rendered = True
 
+    safe_category = html.escape(category)
+
     st.markdown(
-        f'<div class="category-heading">{category}</div>',
+        f'<div class="category-heading">{safe_category}</div>',
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="inventory-card">', unsafe_allow_html=True)
+    # Create a calculated status column.
+    display_items["Status"] = display_items["Quantity"].apply(
+        lambda qty: "IN STOCK" if qty > 0 else "OUT OF STOCK"
+    )
 
-    # Table headings
-    headers = st.columns([2.5, 0.8, 1.5, 1.3, 1.3])
+    editor_data = display_items[
+        ["Food Name", "Quantity", "Expiration Date", "Status"]
+    ].reset_index(drop=True)
 
-    header_names = [
-        "NAME",
-        "QUANTITY",
-        "EXPIRATION DATE",
-        "STATUS",
-        "MANAGE ITEM",
-    ]
-
-    for col, heading in zip(headers, header_names):
-        col.markdown(
-            f'<div class="table-header">{heading}</div>',
-            unsafe_allow_html=True,
-        )
-
-    # Inventory rows
-    for idx, row in display_items.iterrows():
-
-        qty = int(row["Quantity"])
-
-        expiration = str(row["Expiration Date"]).strip()
-        if not expiration or expiration.lower() == "nan":
-            expiration = "ADD EXPIRATION"
-
-        status = "IN STOCK" if qty > 0 else "OUT OF STOCK"
-
-        cols = st.columns([2.5, 0.8, 1.5, 1.3, 1.3])
-
-        cols[0].write(row["Food Name"])
-        cols[1].write(qty)
-        cols[2].write(expiration)
-        cols[3].write(status)
-
-        if cols[4].button("MANAGE", key=f"manage_{idx}"):
-            st.session_state.selected_item = row["Food Name"]
-            st.rerun()
-
-    st.markdown('</div>', unsafe_allow_html=True)
-
-    # Add item button
-    if st.button("⊕ ADD ITEM", key=f"add_{category}"):
-
-        if st.session_state.active_add_category == category:
-            st.session_state.active_add_category = None
-        else:
-            st.session_state.active_add_category = category
-
-    # Add item form
-    if st.session_state.active_add_category == category:
-
-        with st.form(f"add_form_{category}"):
-
-            st.subheader(f"Add to {category}")
-
-            c1, c2 = st.columns(2)
-
-            new_name = c1.text_input("Food Name")
-            new_qty = c2.number_input(
-                "Quantity",
+    # EDITABLE INVENTORY TABLE
+    edited_data = st.data_editor(
+        editor_data,
+        key=f"inventory_editor_{category}_{st.session_state.editor_version}",
+        hide_index=True,
+        use_container_width=True,
+        num_rows="dynamic",
+        column_order=[
+            "Food Name",
+            "Quantity",
+            "Expiration Date",
+            "Status",
+        ],
+        column_config={
+            "Food Name": st.column_config.TextColumn(
+                "NAME",
+                required=False,
+            ),
+            "Quantity": st.column_config.NumberColumn(
+                "QUANTITY",
                 min_value=0,
                 step=1,
-                value=1,
-            )
+                format="%d",
+            ),
+            "Expiration Date": st.column_config.TextColumn(
+                "EXPIRATION DATE",
+            ),
+            "Status": st.column_config.TextColumn(
+                "STATUS",
+                disabled=True,
+            ),
+        },
+    )
 
-            new_exp = st.text_input(
-                "Expiration Date",
-                placeholder="MM/DD/YYYY or ADD EXPIRATION",
-            )
+    # Convert edited table back into inventory records.
+    updated_category = edited_data[
+        ["Food Name", "Quantity", "Expiration Date"]
+    ].copy()
 
-            submitted = st.form_submit_button("Save Item")
+    updated_category["Food Name"] = (
+        updated_category["Food Name"].fillna("").astype(str)
+    )
 
-            if submitted:
+    updated_category["Category"] = category
 
-                clean_name = new_name.strip()
+    updated_category["Quantity"] = (
+        pd.to_numeric(
+            updated_category["Quantity"],
+            errors="coerce",
+        )
+        .fillna(0)
+        .astype(int)
+    )
 
-                if not clean_name:
-                    st.error("Please enter a food name.")
+    updated_category["Expiration Date"] = (
+        updated_category["Expiration Date"]
+        .fillna("ADD EXPIRATION")
+        .astype(str)
+        .replace("", "ADD EXPIRATION")
+    )
 
-                elif clean_name.casefold() in (
-                    inventory["Food Name"]
-                    .astype(str)
-                    .str.strip()
-                    .str.casefold()
-                    .values
-                ):
-                    st.error("This food item already exists.")
+    updated_category = updated_category[COLUMNS]
 
-                else:
-                    clean_exp = (
-                        new_exp.strip()
-                        if new_exp.strip()
-                        else "ADD EXPIRATION"
-                    )
+    # Keep the other categories unchanged.
+    other_categories = st.session_state.inventory[
+        st.session_state.inventory["Category"] != category
+    ].copy()
 
-                    new_row = pd.DataFrame([{
-                        "Food Name": clean_name,
-                        "Category": category,
-                        "Quantity": int(new_qty),
-                        "Expiration Date": clean_exp,
-                    }])
+    st.session_state.inventory = pd.concat(
+        [other_categories, updated_category],
+        ignore_index=True,
+    )
 
-                    st.session_state.inventory = pd.concat(
-                        [st.session_state.inventory, new_row],
-                        ignore_index=True,
-                    )
+    # Save current changes.
+    save_data(st.session_state.inventory)
 
-                    save_data(st.session_state.inventory)
+    # ADD ITEM BUTTON
+    if st.button("⊕ ADD ITEM", key=f"add_item_{category}"):
 
-                    st.session_state.active_add_category = None
-                    st.success("Item added!")
-                    st.rerun()
+        new_row = pd.DataFrame([{
+            "Food Name": "",
+            "Category": category,
+            "Quantity": 0,
+            "Expiration Date": "ADD EXPIRATION",
+        }])
+
+        st.session_state.inventory = pd.concat(
+            [st.session_state.inventory, new_row],
+            ignore_index=True,
+        )
+
+        # Reset editor so the new row appears.
+        st.session_state.editor_version += 1
+
+        st.rerun()
 
 
-# No search results
+# -----------------------------
+# NO SEARCH RESULTS
+# -----------------------------
 if query and not any_rendered:
     st.markdown(
-        '<div class="no-match-box">'
-        'No matching food item or category found.'
-        '</div>',
+        """
+        <div class="no-match-box">
+            NO MATCHING FOOD ITEM OR CATEGORY FOUND.
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
 
 # -----------------------------
-# MANAGE SELECTED ITEM
+# FOOTER
 # -----------------------------
-selected_name = st.session_state.selected_item
-
-if selected_name is not None:
-
-    selected_rows = inventory[
-        inventory["Food Name"] == selected_name
-    ]
-
-    if not selected_rows.empty:
-
-        current_idx = selected_rows.index[0]
-        current = inventory.loc[current_idx]
-
-        st.markdown(
-            '<div class="category-heading">Manage Item</div>',
-            unsafe_allow_html=True,
-        )
-
-        with st.container(border=True):
-
-            st.subheader(current["Food Name"])
-
-            st.caption("Edit the item details or delete this item.")
-
-            with st.form("edit_item_form"):
-
-                c1, c2 = st.columns(2)
-
-                edited_name = c1.text_input(
-                    "Food Name",
-                    value=str(current["Food Name"]),
-                )
-
-                current_category = current["Category"]
-
-                category_index = (
-                    CATEGORIES.index(current_category)
-                    if current_category in CATEGORIES
-                    else 0
-                )
-
-                edited_category = c2.selectbox(
-                    "Category",
-                    CATEGORIES,
-                    index=category_index,
-                )
-
-                c3, c4 = st.columns(2)
-
-                edited_quantity = c3.number_input(
-                    "Quantity",
-                    min_value=0,
-                    step=1,
-                    value=int(current["Quantity"]),
-                )
-
-                edited_expiration = c4.text_input(
-                    "Expiration Date",
-                    value=str(current["Expiration Date"]),
-                    placeholder="MM/DD/YYYY or ADD EXPIRATION",
-                )
-
-                save_changes = st.form_submit_button(
-                    "Save Changes"
-                )
-
-                if save_changes:
-
-                    clean_name = edited_name.strip()
-
-                    if not clean_name:
-                        st.error("Food name cannot be empty.")
-
-                    else:
-                        duplicate = (
-                            inventory["Food Name"]
-                            .astype(str)
-                            .str.strip()
-                            .str.casefold()
-                            == clean_name.casefold()
-                        ) & (inventory.index != current_idx)
-
-                        if duplicate.any():
-                            st.error(
-                                "Another item already has that name."
-                            )
-
-                        else:
-                            st.session_state.inventory.loc[
-                                current_idx
-                            ] = [
-                                clean_name,
-                                edited_category,
-                                int(edited_quantity),
-                                edited_expiration.strip()
-                                or "ADD EXPIRATION",
-                            ]
-
-                            save_data(st.session_state.inventory)
-
-                            st.session_state.selected_item = clean_name
-
-                            st.success("Item updated!")
-                            st.rerun()
-
-            st.divider()
-
-            confirm_delete = st.checkbox(
-                "I confirm that I want to delete this item."
-            )
-
-            d1, d2 = st.columns(2)
-
-            with d1:
-                if st.button(
-                    "DELETE ITEM",
-                    disabled=not confirm_delete,
-                ):
-
-                    st.session_state.inventory = (
-                        st.session_state.inventory
-                        .drop(index=current_idx)
-                        .reset_index(drop=True)
-                    )
-
-                    save_data(st.session_state.inventory)
-
-                    st.session_state.selected_item = None
-
-                    st.success("Item deleted!")
-                    st.rerun()
-
-            with d2:
-                if st.button("CLOSE"):
-                    st.session_state.selected_item = None
-                    st.rerun()
-
-    else:
-        st.session_state.selected_item = None
+st.markdown(
+    """
+    <div style="
+        text-align:center;
+        margin-top:3rem;
+        font-family:'SK Concretica', Arial, sans-serif;
+        font-size:0.7rem;
+        letter-spacing:0.08em;
+        color:#354eab;
+    ">
+        HOME FOOD INVENTORY
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
