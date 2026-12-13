@@ -386,37 +386,22 @@ st.markdown(
 # -----------------------------
 # SEARCH BAR
 # -----------------------------
-if st.session_state.search_query.strip():
-
+if st.session_state.get("search_query", "").strip():
     if st.button("← BACK TO HOME", key="back_home"):
         st.session_state.search_query = ""
         st.rerun()
 
-
 _, search_col, _ = st.columns([0.12, 0.76, 0.12])
 
 with search_col:
-
-    st.markdown('<div class="search-shell">', unsafe_allow_html=True)
-
-    icon_col, input_col = st.columns([0.07, 0.93])
-
-    with icon_col:
-        st.markdown(
-            '<div class="search-icon">🔍</div>',
-            unsafe_allow_html=True,
-        )
-
-    with input_col:
-        search_query = st.text_input(
-            "Search food or category",
-            placeholder="SEARCH FOOD/CATEGORY",
-            label_visibility="collapsed",
-            key="search_query",
-        )
-
+    st.markdown('<div class="search-pill-wrap">', unsafe_allow_html=True)
+    search_query = st.text_input(
+        "Search food or category",
+        placeholder="SEARCH FOOD/CATEGORY",
+        label_visibility="collapsed",
+        key="search_query",
+    )
     st.markdown("</div>", unsafe_allow_html=True)
-
 
 query = search_query.strip().casefold()
 
