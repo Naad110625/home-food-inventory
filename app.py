@@ -124,7 +124,7 @@ st.markdown(
             margin: 0 !important;
         }}
 
-        /* SEARCH BAR */
+       /* SEARCH BAR */
 div[data-testid="stTextInput"] > label {{
     display: none !important;
 }}
@@ -133,24 +133,8 @@ div[data-testid="stTextInput"] > label {{
     background-color: var(--periwinkle) !important;
     border: none !important;
     border-radius: 999px !important;
-    padding: 0.25rem 1.2rem 0.25rem 2.75rem !important;
+    padding: 0.25rem 1.2rem !important;
     box-shadow: none !important;
-    position: relative;
-}}
-
-.search-pill-wrap div[data-testid="stTextInput"] > div > div::before {{
-    content: "";
-    position: absolute;
-    left: 1.05rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 18px;
-    height: 18px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23E8EAFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7.5'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
-    pointer-events: none;
 }}
 
 .search-pill-wrap input {{
