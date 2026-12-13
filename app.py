@@ -125,43 +125,43 @@ st.markdown(
         }}
 
         /* SEARCH BAR */
-        div[data-testid="stTextInput"] > label {{
-            display: none !important;
-        }}
+div[data-testid="stTextInput"] > label {{
+    display: none !important;
+}}
 
-        .search-shell {{
-            background-color: var(--periwinkle);
-            border-radius: 999px;
-            padding: 0.15rem 1rem;
-        }}
+.search-shell {{
+    background-color: var(--periwinkle);
+    border-radius: 999px;
+    padding: 0.15rem 1rem;
+}}
 
-        .search-shell div[data-testid="stTextInput"] > div > div {{
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-        }}
+.search-shell div[data-testid="stTextInput"] > div > div {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}}
 
-        .search-shell input {{
-            background: transparent !important;
-            border: none !important;
-            color: var(--ink) !important;
-            font-family: 'SK Concretica', Arial, sans-serif !important;
-            font-size: 0.85rem !important;
-            letter-spacing: 0.07em !important;
-        }}
+.search-shell input {{
+    background: transparent !important;
+    border: none !important;
+    color: var(--ink) !important;
+    font-family: 'SK Concretica', Arial, sans-serif !important;
+    font-size: 0.85rem !important;
+    letter-spacing: 0.07em !important;
+}}
 
-        .search-shell input::placeholder {{
-            color: #20204a !important;
-            opacity: 0.9 !important;
-        }}
+.search-shell input::placeholder {{
+    color: #20204a !important;
+    opacity: 0.9 !important;
+}}
 
-        .search-icon {{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 42px;
-            font-size: 1.2rem;
-        }}
+.search-icon {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    font-size: 1.2rem;
+}}
 
         /* CATEGORY HEADINGS */
         .category-heading {{
