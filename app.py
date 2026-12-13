@@ -1,7 +1,8 @@
 
 import os
-import html
+import json
 import base64
+import html
 import pandas as pd
 import streamlit as st
 
@@ -15,8 +16,16 @@ st.set_page_config(
 )
 
 FILE = "inventory.csv"
+CATEGORY_FILE = "categories.json"
 
-CATEGORIES = [
+COLUMNS = [
+    "Food Name",
+    "Category",
+    "Quantity",
+    "Expiration Date",
+]
+
+DEFAULT_CATEGORIES = [
     "Seasonings & Spices",
     "Baking Ingredients & Sweeteners",
     "Noodles, Pasta & Sauces",
@@ -26,16 +35,9 @@ CATEGORIES = [
     "Coffee & Beverages",
 ]
 
-COLUMNS = [
-    "Food Name",
-    "Category",
-    "Quantity",
-    "Expiration Date",
-]
-
 
 # -----------------------------
-# CUSTOM FONTS
+# FONT FILES
 # -----------------------------
 def load_font(filename):
     path = os.path.join("assets", filename)
@@ -81,11 +83,9 @@ st.markdown(
             --bg-cream: #fff3e3;
             --cobalt: #354eab;
             --periwinkle: #9598ff;
-            --mint-card: #d8e7e7;
             --ink: #111111;
         }}
 
-        /* APP BACKGROUND */
         .stApp,
         [data-testid="stAppViewContainer"],
         [data-testid="stHeader"] {{
@@ -100,7 +100,7 @@ st.markdown(
             padding-bottom: 4rem !important;
         }}
 
-        /* HOMEPAGE TITLE - NO BORDER OR CARD */
+        /* HOMEPAGE TITLE */
         .hero-wrap {{
             text-align: center;
             margin-bottom: 2rem;
@@ -118,7 +118,6 @@ st.markdown(
         .hero-subtitle {{
             font-family: 'SK Concretica', Arial, sans-serif !important;
             font-size: 0.8rem !important;
-            font-weight: 500 !important;
             letter-spacing: 0.1em !important;
             text-transform: uppercase !important;
             color: var(--ink) !important;
@@ -130,16 +129,21 @@ st.markdown(
             display: none !important;
         }}
 
+        .search-shell {{
+            background-color: var(--periwinkle);
+            border-radius: 999px;
+            padding: 0.15rem 1rem;
+        }}
+
         .search-shell div[data-testid="stTextInput"] > div > div {{
-            background-color: var(--periwinkle) !important;
+            background: transparent !important;
             border: none !important;
-            border-radius: 999px !important;
-            padding: 0.25rem 1rem !important;
             box-shadow: none !important;
         }}
 
         .search-shell input {{
-            background-color: transparent !important;
+            background: transparent !important;
+            border: none !important;
             color: var(--ink) !important;
             font-family: 'SK Concretica', Arial, sans-serif !important;
             font-size: 0.85rem !important;
@@ -152,11 +156,11 @@ st.markdown(
         }}
 
         .search-icon {{
-            font-size: 1.3rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 44px;
+            height: 42px;
+            font-size: 1.2rem;
         }}
 
         /* CATEGORY HEADINGS */
@@ -169,26 +173,19 @@ st.markdown(
             line-height: 1.15 !important;
         }}
 
-        /* INVENTORY CARD */
-        .inventory-card {{
-            background-color: var(--mint-card);
-            border-radius: 22px;
-            padding: 1rem 1.25rem 1.25rem 1.25rem;
-            margin-bottom: 0.35rem;
-        }}
-
+        /* TABLE HEADINGS */
         .table-header {{
             font-family: 'SK Concretica', Arial, sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            letter-spacing: 0.07em;
+            letter-spacing: 0.06em;
             text-align: center;
             color: var(--ink);
             border-bottom: 2px solid #222;
-            padding: 0.15rem 0.1rem 0.5rem 0.1rem;
+            padding: 0.2rem 0.1rem 0.55rem 0.1rem;
         }}
 
-        /* INLINE EDIT FIELDS */
+        /* EDITABLE ROW FIELDS */
         .inventory-row div[data-testid="stTextInput"] input,
         .inventory-row div[data-testid="stNumberInput"] input {{
             background: transparent !important;
@@ -209,6 +206,10 @@ st.markdown(
             box-shadow: none !important;
         }}
 
+        .inventory-row label {{
+            display: none !important;
+        }}
+
         .inventory-row {{
             border-bottom: 1px solid rgba(0,0,0,0.25);
             padding: 0.2rem 0;
@@ -217,13 +218,13 @@ st.markdown(
         .status-text {{
             font-family: 'SK Concretica', Arial, sans-serif;
             font-size: 0.72rem;
-            font-weight: 600;
+            font-weight: 700;
             text-align: center;
             padding-top: 0.65rem;
             color: var(--ink);
         }}
 
-        /* BUTTONS */
+        /* GENERAL BUTTONS */
         div[data-testid="stButton"] > button {{
             background: transparent !important;
             border: none !important;
@@ -232,7 +233,7 @@ st.markdown(
             font-family: 'SK Concretica', Arial, sans-serif !important;
             font-size: 0.8rem !important;
             font-weight: 700 !important;
-            letter-spacing: 0.05em !important;
+            letter-spacing: 0.04em !important;
             padding: 0.25rem 0.35rem !important;
         }}
 
@@ -241,18 +242,30 @@ st.markdown(
             background: transparent !important;
         }}
 
+        /* DELETE BUTTON */
+        .delete-button button {{
+            border: 1px solid var(--ink) !important;
+            border-radius: 6px !important;
+            min-width: 30px !important;
+            min-height: 30px !important;
+            padding: 0 !important;
+            font-size: 1rem !important;
+        }}
+
+        /* FORMS */
+        div[data-testid="stFormSubmitButton"] > button {{
+            background-color: var(--cobalt) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+        }}
+
         .no-match-box {{
-            background-color: var(--mint-card);
-            border-radius: 22px;
-            padding: 1.4rem 1.6rem;
+            padding: 1.4rem;
             margin-top: 1.5rem;
             font-family: 'SK Concretica', Arial, sans-serif;
             font-size: 0.85rem;
-        }}
-
-        /* HIDE UNNECESSARY INPUT LABELS */
-        .inventory-row label {{
-            display: none !important;
         }}
 
     </style>
@@ -262,12 +275,11 @@ st.markdown(
 
 
 # -----------------------------
-# DATA STORAGE
+# DATA FUNCTIONS
 # -----------------------------
 def load_data():
 
     if os.path.exists(FILE):
-
         df = pd.read_csv(FILE)
 
         for col in COLUMNS:
@@ -309,8 +321,39 @@ def save_data(data):
     saved_data[COLUMNS].to_csv(FILE, index=False)
 
 
+def load_categories():
+
+    categories = DEFAULT_CATEGORIES.copy()
+
+    if os.path.exists(CATEGORY_FILE):
+        try:
+            with open(CATEGORY_FILE, "r") as f:
+                saved_categories = json.load(f)
+
+            for category in saved_categories:
+                if category not in categories:
+                    categories.append(category)
+
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    return categories
+
+
+def save_categories(categories):
+
+    with open(CATEGORY_FILE, "w") as f:
+        json.dump(categories, f, indent=4)
+
+
+# -----------------------------
+# SESSION STATE
+# -----------------------------
 if "inventory" not in st.session_state:
     st.session_state.inventory = load_data()
+
+if "categories" not in st.session_state:
+    st.session_state.categories = load_categories()
 
 if "editor_version" not in st.session_state:
     st.session_state.editor_version = 0
@@ -318,7 +361,22 @@ if "editor_version" not in st.session_state:
 if "search_query" not in st.session_state:
     st.session_state.search_query = ""
 
+if "show_add_category" not in st.session_state:
+    st.session_state.show_add_category = False
+
+if "pending_delete" not in st.session_state:
+    st.session_state.pending_delete = None
+
 inventory = st.session_state.inventory
+
+
+# Include categories already present in the inventory.
+for category in inventory["Category"].dropna().unique():
+
+    if category and category not in st.session_state.categories:
+        st.session_state.categories.append(category)
+
+save_categories(st.session_state.categories)
 
 
 # -----------------------------
@@ -343,7 +401,6 @@ st.markdown(
 if st.session_state.search_query.strip():
 
     if st.button("← BACK TO HOME", key="back_home"):
-
         st.session_state.search_query = ""
         st.rerun()
 
@@ -352,10 +409,7 @@ _, search_col, _ = st.columns([0.12, 0.76, 0.12])
 
 with search_col:
 
-    st.markdown(
-        '<div class="search-shell">',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="search-shell">', unsafe_allow_html=True)
 
     icon_col, input_col = st.columns([0.07, 0.93])
 
@@ -380,23 +434,11 @@ query = search_query.strip().casefold()
 
 
 # -----------------------------
-# CATEGORY LIST
-# -----------------------------
-# Include any categories already present in the CSV.
-all_categories = CATEGORIES.copy()
-
-for category in inventory["Category"].dropna().unique():
-
-    if category and category not in all_categories:
-        all_categories.append(category)
-
-
-# -----------------------------
 # CATEGORY TABLES
 # -----------------------------
 any_rendered = False
 
-for category in all_categories:
+for category in st.session_state.categories:
 
     category_items = st.session_state.inventory[
         st.session_state.inventory["Category"] == category
@@ -431,14 +473,8 @@ for category in all_categories:
         unsafe_allow_html=True,
     )
 
-    # CARD START
-    st.markdown(
-        '<div class="inventory-card">',
-        unsafe_allow_html=True,
-    )
-
-    # TABLE HEADERS
-    headers = st.columns([2.5, 0.8, 1.6, 1.3, 0.25])
+    # TABLE HEADINGS
+    headers = st.columns([2.5, 0.8, 1.6, 1.3, 0.35])
 
     headings = [
         "NAME",
@@ -449,37 +485,34 @@ for category in all_categories:
     ]
 
     for col, heading in zip(headers, headings):
-
         col.markdown(
             f'<div class="table-header">{heading}</div>',
             unsafe_allow_html=True,
         )
 
-    # TABLE ROWS
+    # INVENTORY ROWS
     for idx, row in display_items.iterrows():
 
         row_key = f"{st.session_state.editor_version}_{idx}"
 
-        row_cols = st.columns([2.5, 0.8, 1.6, 1.3, 0.25])
+        row_cols = st.columns([2.5, 0.8, 1.6, 1.3, 0.35])
 
         # FOOD NAME
         with row_cols[0]:
+            st.markdown('<div class="inventory-row">', unsafe_allow_html=True)
 
-            with st.container():
-                st.markdown(
-                    '<div class="inventory-row">',
-                    unsafe_allow_html=True,
-                )
+            new_name = st.text_input(
+                "Food Name",
+                value=str(row["Food Name"]),
+                key=f"name_{row_key}",
+                label_visibility="collapsed",
+            )
 
-                new_name = st.text_input(
-                    "Food Name",
-                    value=str(row["Food Name"]),
-                    key=f"name_{row_key}",
-                    label_visibility="collapsed",
-                )
+            st.markdown("</div>", unsafe_allow_html=True)
 
         # QUANTITY
         with row_cols[1]:
+            st.markdown('<div class="inventory-row">', unsafe_allow_html=True)
 
             new_qty = st.number_input(
                 "Quantity",
@@ -490,8 +523,11 @@ for category in all_categories:
                 label_visibility="collapsed",
             )
 
+            st.markdown("</div>", unsafe_allow_html=True)
+
         # EXPIRATION DATE
         with row_cols[2]:
+            st.markdown('<div class="inventory-row">', unsafe_allow_html=True)
 
             new_exp = st.text_input(
                 "Expiration Date",
@@ -500,7 +536,9 @@ for category in all_categories:
                 label_visibility="collapsed",
             )
 
-        # STATUS
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        # STATUS - AUTOMATIC
         with row_cols[3]:
 
             status = (
@@ -517,46 +555,73 @@ for category in all_categories:
         # DELETE BUTTON
         with row_cols[4]:
 
+            st.markdown('<div class="delete-button">', unsafe_allow_html=True)
+
             if st.button(
                 "⊖",
                 key=f"delete_{row_key}",
                 help="Delete this item",
             ):
+                st.session_state.pending_delete = idx
 
-                st.session_state.inventory = (
-                    st.session_state.inventory
-                    .drop(index=idx)
-                    .reset_index(drop=True)
-                )
+            st.markdown("</div>", unsafe_allow_html=True)
 
-                st.session_state.editor_version += 1
-
-                save_data(st.session_state.inventory)
-
-                st.rerun()
-
-        # SAVE EDITED VALUES TO SESSION DATA
+        # SAVE EDITED VALUES
         st.session_state.inventory.loc[idx, "Food Name"] = new_name.strip()
+
         st.session_state.inventory.loc[idx, "Quantity"] = int(new_qty)
+
         st.session_state.inventory.loc[idx, "Expiration Date"] = (
             new_exp.strip() or "ADD EXPIRATION"
         )
 
-    # Save current changes to CSV.
+    # SAVE CHANGES
     save_data(st.session_state.inventory)
 
-    st.markdown(
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    # DELETE CONFIRMATION
+    pending = st.session_state.pending_delete
 
-    # -----------------------------
+    if pending is not None and pending in st.session_state.inventory.index:
+
+        pending_row = st.session_state.inventory.loc[pending]
+
+        if pending_row["Category"] == category:
+
+            st.warning(
+                f"Are you sure you want to delete "
+                f"'{pending_row['Food Name']}'?"
+            )
+
+            confirm_col, cancel_col = st.columns(2)
+
+            with confirm_col:
+                if st.button(
+                    "YES, DELETE",
+                    key=f"confirm_delete_{category}",
+                ):
+
+                    st.session_state.inventory = (
+                        st.session_state.inventory
+                        .drop(index=pending)
+                        .reset_index(drop=True)
+                    )
+
+                    st.session_state.pending_delete = None
+                    st.session_state.editor_version += 1
+
+                    save_data(st.session_state.inventory)
+                    st.rerun()
+
+            with cancel_col:
+                if st.button(
+                    "CANCEL",
+                    key=f"cancel_delete_{category}",
+                ):
+                    st.session_state.pending_delete = None
+                    st.rerun()
+
     # ADD ITEM
-    # -----------------------------
-    if st.button(
-        "⊕ ADD ITEM",
-        key=f"add_{category}",
-    ):
+    if st.button("⊕ ADD ITEM", key=f"add_{category}"):
 
         new_row = pd.DataFrame([{
             "Food Name": "",
@@ -571,7 +636,6 @@ for category in all_categories:
         )
 
         st.session_state.editor_version += 1
-
         st.rerun()
 
 
@@ -581,13 +645,57 @@ for category in all_categories:
 if query and not any_rendered:
 
     st.markdown(
-        """
-        <div class="no-match-box">
-            NO MATCHING FOOD ITEM OR CATEGORY FOUND.
-        </div>
-        """,
+        '<div class="no-match-box">'
+        'NO MATCHING FOOD ITEM OR CATEGORY FOUND.'
+        '</div>',
         unsafe_allow_html=True,
     )
+
+
+# -----------------------------
+# ADD CATEGORY
+# -----------------------------
+st.markdown("---")
+
+if st.button("⊕ ADD CATEGORY", key="add_category_button"):
+
+    st.session_state.show_add_category = (
+        not st.session_state.show_add_category
+    )
+
+if st.session_state.show_add_category:
+
+    with st.form("new_category_form"):
+
+        new_category = st.text_input(
+            "Category Name",
+            placeholder="Enter new category name",
+        )
+
+        create_category = st.form_submit_button("Create Category")
+
+        if create_category:
+
+            clean_category = new_category.strip()
+
+            existing_names = [
+                c.casefold()
+                for c in st.session_state.categories
+            ]
+
+            if not clean_category:
+                st.error("Please enter a category name.")
+
+            elif clean_category.casefold() in existing_names:
+                st.error("This category already exists.")
+
+            else:
+                st.session_state.categories.append(clean_category)
+                save_categories(st.session_state.categories)
+
+                st.session_state.show_add_category = False
+                st.success("Category added!")
+                st.rerun()
 
 
 # -----------------------------
@@ -608,4 +716,3 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
