@@ -1,7 +1,7 @@
 
 import os
-import base64
 import html
+import base64
 import pandas as pd
 import streamlit as st
 
@@ -35,15 +35,14 @@ COLUMNS = [
 
 
 # -----------------------------
-# OPTIONAL CUSTOM FONT FILES
+# CUSTOM FONTS
 # -----------------------------
 def load_font(filename):
     path = os.path.join("assets", filename)
 
     if os.path.exists(path):
-        with open(path, "rb") as font_file:
-            encoded = base64.b64encode(font_file.read()).decode()
-            return f"data:font/woff2;base64,{encoded}"
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
 
     return None
 
@@ -57,8 +56,7 @@ if roca_font:
     font_css += f"""
     @font-face {{
         font-family: 'Roca Two';
-        src: url('{roca_font}') format('woff2');
-        font-weight: normal;
+        src: url(data:font/woff2;base64,{roca_font}) format('woff2');
     }}
     """
 
@@ -66,10 +64,9 @@ if concretica_font:
     font_css += f"""
     @font-face {{
         font-family: 'SK Concretica';
-        src: url('{concretica_font}') format('woff2');
-        font-weight: normal;
+        src: url(data:font/woff2;base64,{concretica_font}) format('woff2');
     }}
-    """
+"""
 
 
 # -----------------------------
@@ -81,16 +78,18 @@ st.markdown(
         {font_css}
 
         :root {{
-            --cream: #fff3e3;
-            --blue: #354eab;
+            --bg-cream: #fff3e3;
+            --cobalt: #354eab;
             --periwinkle: #9598ff;
-            --mint: #d8e7e7;
+            --mint-card: #d8e7e7;
             --ink: #111111;
         }}
 
+        /* APP BACKGROUND */
         .stApp,
-        [data-testid="stAppViewContainer"] {{
-            background-color: var(--cream) !important;
+        [data-testid="stAppViewContainer"],
+        [data-testid="stHeader"] {{
+            background-color: var(--bg-cream) !important;
             color: var(--ink) !important;
             font-family: 'SK Concretica', Arial, sans-serif !important;
         }}
@@ -101,67 +100,127 @@ st.markdown(
             padding-bottom: 4rem !important;
         }}
 
-        /* MAIN TITLE */
+        /* HOMEPAGE TITLE - NO BORDER OR CARD */
         .hero-wrap {{
-            border: 3px solid #a34be8;
             text-align: center;
             margin-bottom: 2rem;
-            padding: 0 0.4rem;
         }}
 
         .hero-title {{
             font-family: 'Roca Two', Georgia, serif !important;
-            font-size: clamp(2.5rem, 6vw, 4.4rem) !important;
             font-weight: 900 !important;
+            font-size: clamp(2.5rem, 6vw, 4.2rem) !important;
             line-height: 1.05 !important;
-            color: var(--blue) !important;
-            margin: 0 !important;
+            color: var(--cobalt) !important;
+            margin: 0 0 0.2rem 0 !important;
         }}
 
         .hero-subtitle {{
             font-family: 'SK Concretica', Arial, sans-serif !important;
             font-size: 0.8rem !important;
+            font-weight: 500 !important;
             letter-spacing: 0.1em !important;
             text-transform: uppercase !important;
             color: var(--ink) !important;
             margin: 0 !important;
         }}
 
-        /* CATEGORY HEADINGS */
-        .category-heading {{
-            font-family: 'Roca Two', Georgia, serif !important;
-            font-size: 2rem !important;
-            font-weight: 800 !important;
-            color: var(--blue) !important;
-            margin: 1rem 0 0.5rem 0.4rem !important;
+        /* SEARCH BAR */
+        div[data-testid="stTextInput"] > label {{
+            display: none !important;
         }}
 
-        /* SEARCH INPUT */
-        div[data-testid="stTextInput"] input {{
+        .search-shell div[data-testid="stTextInput"] > div > div {{
             background-color: var(--periwinkle) !important;
-            color: var(--ink) !important;
             border: none !important;
             border-radius: 999px !important;
-            font-family: 'SK Concretica', Arial, sans-serif !important;
-            font-size: 0.9rem !important;
-            letter-spacing: 0.06em !important;
+            padding: 0.25rem 1rem !important;
+            box-shadow: none !important;
         }}
 
-        div[data-testid="stTextInput"] input::placeholder {{
+        .search-shell input {{
+            background-color: transparent !important;
+            color: var(--ink) !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-size: 0.85rem !important;
+            letter-spacing: 0.07em !important;
+        }}
+
+        .search-shell input::placeholder {{
             color: #20204a !important;
             opacity: 0.9 !important;
         }}
 
-        /* INVENTORY CARD */
-        div[data-testid="stDataEditor"] {{
-            background-color: var(--mint) !important;
-            border-radius: 22px !important;
-            padding: 0.5rem !important;
+        .search-icon {{
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
         }}
 
-        div[data-testid="stDataEditor"] * {{
-            font-family: 'SK Concretica', Arial, sans-serif !important;
+        /* CATEGORY HEADINGS */
+        .category-heading {{
+            font-family: 'Roca Two', Georgia, serif !important;
+            font-weight: 800 !important;
+            font-size: clamp(1.55rem, 2.8vw, 2.1rem) !important;
+            color: var(--cobalt) !important;
+            margin: 1.1rem 0 0.55rem 0.2rem !important;
+            line-height: 1.15 !important;
+        }}
+
+        /* INVENTORY CARD */
+        .inventory-card {{
+            background-color: var(--mint-card);
+            border-radius: 22px;
+            padding: 1rem 1.25rem 1.25rem 1.25rem;
+            margin-bottom: 0.35rem;
+        }}
+
+        .table-header {{
+            font-family: 'SK Concretica', Arial, sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-align: center;
+            color: var(--ink);
+            border-bottom: 2px solid #222;
+            padding: 0.15rem 0.1rem 0.5rem 0.1rem;
+        }}
+
+        /* INLINE EDIT FIELDS */
+        .inventory-row div[data-testid="stTextInput"] input,
+        .inventory-row div[data-testid="stNumberInput"] input {{
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
             color: var(--ink) !important;
+            font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-size: 0.78rem !important;
+            text-align: center !important;
+            padding: 0.35rem 0.1rem !important;
+        }}
+
+        .inventory-row div[data-testid="stTextInput"] > div > div,
+        .inventory-row div[data-testid="stNumberInput"] > div > div {{
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }}
+
+        .inventory-row {{
+            border-bottom: 1px solid rgba(0,0,0,0.25);
+            padding: 0.2rem 0;
+        }}
+
+        .status-text {{
+            font-family: 'SK Concretica', Arial, sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-align: center;
+            padding-top: 0.65rem;
+            color: var(--ink);
         }}
 
         /* BUTTONS */
@@ -171,28 +230,31 @@ st.markdown(
             box-shadow: none !important;
             color: var(--ink) !important;
             font-family: 'SK Concretica', Arial, sans-serif !important;
+            font-size: 0.8rem !important;
             font-weight: 700 !important;
             letter-spacing: 0.05em !important;
+            padding: 0.25rem 0.35rem !important;
         }}
 
         div[data-testid="stButton"] > button:hover {{
-            color: var(--blue) !important;
+            color: var(--cobalt) !important;
+            background: transparent !important;
         }}
 
         .no-match-box {{
-            background-color: var(--mint);
+            background-color: var(--mint-card);
             border-radius: 22px;
-            padding: 1.4rem;
-            margin-top: 1rem;
+            padding: 1.4rem 1.6rem;
+            margin-top: 1.5rem;
             font-family: 'SK Concretica', Arial, sans-serif;
+            font-size: 0.85rem;
         }}
 
-        /* BACK BUTTON */
-        .back-label {{
-            color: var(--blue);
-            font-family: 'SK Concretica', Arial, sans-serif;
-            font-weight: 700;
+        /* HIDE UNNECESSARY INPUT LABELS */
+        .inventory-row label {{
+            display: none !important;
         }}
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -203,7 +265,9 @@ st.markdown(
 # DATA STORAGE
 # -----------------------------
 def load_data():
+
     if os.path.exists(FILE):
+
         df = pd.read_csv(FILE)
 
         for col in COLUMNS:
@@ -236,7 +300,8 @@ def load_data():
 
 
 def save_data(data):
-    # Do not save unfinished blank rows to the CSV.
+
+    # Do not save unfinished blank rows.
     saved_data = data[
         data["Food Name"].astype(str).str.strip() != ""
     ].copy()
@@ -273,20 +338,43 @@ st.markdown(
 
 
 # -----------------------------
-# SEARCH BAR AND BACK BUTTON
+# SEARCH BAR
 # -----------------------------
 if st.session_state.search_query.strip():
 
     if st.button("← BACK TO HOME", key="back_home"):
+
         st.session_state.search_query = ""
         st.rerun()
 
-search_query = st.text_input(
-    "Search food or category",
-    placeholder="🔍  SEARCH FOOD/CATEGORY",
-    label_visibility="collapsed",
-    key="search_query",
-)
+
+_, search_col, _ = st.columns([0.12, 0.76, 0.12])
+
+with search_col:
+
+    st.markdown(
+        '<div class="search-shell">',
+        unsafe_allow_html=True,
+    )
+
+    icon_col, input_col = st.columns([0.07, 0.93])
+
+    with icon_col:
+        st.markdown(
+            '<div class="search-icon">🔍</div>',
+            unsafe_allow_html=True,
+        )
+
+    with input_col:
+        search_query = st.text_input(
+            "Search food or category",
+            placeholder="SEARCH FOOD/CATEGORY",
+            label_visibility="collapsed",
+            key="search_query",
+        )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
 
 query = search_query.strip().casefold()
 
@@ -294,12 +382,12 @@ query = search_query.strip().casefold()
 # -----------------------------
 # CATEGORY LIST
 # -----------------------------
-# Include any existing category not listed above
-# so that no previously saved items are hidden.
+# Include any categories already present in the CSV.
 all_categories = CATEGORIES.copy()
 
 for category in inventory["Category"].dropna().unique():
-    if category not in all_categories:
+
+    if category and category not in all_categories:
         all_categories.append(category)
 
 
@@ -310,15 +398,15 @@ any_rendered = False
 
 for category in all_categories:
 
-    category_items = inventory[
-        inventory["Category"] == category
+    category_items = st.session_state.inventory[
+        st.session_state.inventory["Category"] == category
     ].copy()
 
     # SEARCH FILTER
     if query:
 
         if query in category.casefold():
-            display_items = category_items.copy()
+            display_items = category_items
 
         else:
             display_items = category_items[
@@ -326,13 +414,13 @@ for category in all_categories:
                 .astype(str)
                 .str.casefold()
                 .str.contains(query, na=False)
-            ].copy()
+            ]
 
         if display_items.empty:
             continue
 
     else:
-        display_items = category_items.copy()
+        display_items = category_items
 
     any_rendered = True
 
@@ -343,98 +431,137 @@ for category in all_categories:
         unsafe_allow_html=True,
     )
 
-    # Create a calculated status column.
-    display_items["Status"] = display_items["Quantity"].apply(
-        lambda qty: "IN STOCK" if qty > 0 else "OUT OF STOCK"
+    # CARD START
+    st.markdown(
+        '<div class="inventory-card">',
+        unsafe_allow_html=True,
     )
 
-    editor_data = display_items[
-        ["Food Name", "Quantity", "Expiration Date", "Status"]
-    ].reset_index(drop=True)
+    # TABLE HEADERS
+    headers = st.columns([2.5, 0.8, 1.6, 1.3, 0.25])
 
-    # EDITABLE INVENTORY TABLE
-    edited_data = st.data_editor(
-        editor_data,
-        key=f"inventory_editor_{category}_{st.session_state.editor_version}",
-        hide_index=True,
-        use_container_width=True,
-        num_rows="dynamic",
-        column_order=[
-            "Food Name",
-            "Quantity",
-            "Expiration Date",
-            "Status",
-        ],
-        column_config={
-            "Food Name": st.column_config.TextColumn(
-                "NAME",
-                required=False,
-            ),
-            "Quantity": st.column_config.NumberColumn(
-                "QUANTITY",
+    headings = [
+        "NAME",
+        "QUANTITY",
+        "EXPIRATION DATE",
+        "STATUS",
+        "",
+    ]
+
+    for col, heading in zip(headers, headings):
+
+        col.markdown(
+            f'<div class="table-header">{heading}</div>',
+            unsafe_allow_html=True,
+        )
+
+    # TABLE ROWS
+    for idx, row in display_items.iterrows():
+
+        row_key = f"{st.session_state.editor_version}_{idx}"
+
+        row_cols = st.columns([2.5, 0.8, 1.6, 1.3, 0.25])
+
+        # FOOD NAME
+        with row_cols[0]:
+
+            with st.container():
+                st.markdown(
+                    '<div class="inventory-row">',
+                    unsafe_allow_html=True,
+                )
+
+                new_name = st.text_input(
+                    "Food Name",
+                    value=str(row["Food Name"]),
+                    key=f"name_{row_key}",
+                    label_visibility="collapsed",
+                )
+
+        # QUANTITY
+        with row_cols[1]:
+
+            new_qty = st.number_input(
+                "Quantity",
                 min_value=0,
                 step=1,
-                format="%d",
-            ),
-            "Expiration Date": st.column_config.TextColumn(
-                "EXPIRATION DATE",
-            ),
-            "Status": st.column_config.TextColumn(
-                "STATUS",
-                disabled=True,
-            ),
-        },
-    )
+                value=int(row["Quantity"]),
+                key=f"qty_{row_key}",
+                label_visibility="collapsed",
+            )
 
-    # Convert edited table back into inventory records.
-    updated_category = edited_data[
-        ["Food Name", "Quantity", "Expiration Date"]
-    ].copy()
+        # EXPIRATION DATE
+        with row_cols[2]:
 
-    updated_category["Food Name"] = (
-        updated_category["Food Name"].fillna("").astype(str)
-    )
+            new_exp = st.text_input(
+                "Expiration Date",
+                value=str(row["Expiration Date"]),
+                key=f"exp_{row_key}",
+                label_visibility="collapsed",
+            )
 
-    updated_category["Category"] = category
+        # STATUS
+        with row_cols[3]:
 
-    updated_category["Quantity"] = (
-        pd.to_numeric(
-            updated_category["Quantity"],
-            errors="coerce",
+            status = (
+                "IN STOCK"
+                if int(new_qty) > 0
+                else "OUT OF STOCK"
+            )
+
+            st.markdown(
+                f'<div class="status-text">{status}</div>',
+                unsafe_allow_html=True,
+            )
+
+        # DELETE BUTTON
+        with row_cols[4]:
+
+            if st.button(
+                "⊖",
+                key=f"delete_{row_key}",
+                help="Delete this item",
+            ):
+
+                st.session_state.inventory = (
+                    st.session_state.inventory
+                    .drop(index=idx)
+                    .reset_index(drop=True)
+                )
+
+                st.session_state.editor_version += 1
+
+                save_data(st.session_state.inventory)
+
+                st.rerun()
+
+        # SAVE EDITED VALUES TO SESSION DATA
+        st.session_state.inventory.loc[idx, "Food Name"] = new_name.strip()
+        st.session_state.inventory.loc[idx, "Quantity"] = int(new_qty)
+        st.session_state.inventory.loc[idx, "Expiration Date"] = (
+            new_exp.strip() or "ADD EXPIRATION"
         )
-        .fillna(0)
-        .astype(int)
-    )
 
-    updated_category["Expiration Date"] = (
-        updated_category["Expiration Date"]
-        .fillna("ADD EXPIRATION")
-        .astype(str)
-        .replace("", "ADD EXPIRATION")
-    )
-
-    updated_category = updated_category[COLUMNS]
-
-    # Keep the other categories unchanged.
-    other_categories = st.session_state.inventory[
-        st.session_state.inventory["Category"] != category
-    ].copy()
-
-    st.session_state.inventory = pd.concat(
-        [other_categories, updated_category],
-        ignore_index=True,
-    )
-
-    # Save current changes.
+    # Save current changes to CSV.
     save_data(st.session_state.inventory)
 
-    # ADD ITEM BUTTON
-    if st.button("⊕ ADD ITEM", key=f"add_item_{category}"):
+    st.markdown(
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+    # -----------------------------
+    # ADD ITEM
+    # -----------------------------
+    if st.button(
+        "⊕ ADD ITEM",
+        key=f"add_{category}",
+    ):
 
         new_row = pd.DataFrame([{
             "Food Name": "",
             "Category": category,
-            "Quantity": 0,
+            "Quantity": 1,
             "Expiration Date": "ADD EXPIRATION",
         }])
 
@@ -443,7 +570,6 @@ for category in all_categories:
             ignore_index=True,
         )
 
-        # Reset editor so the new row appears.
         st.session_state.editor_version += 1
 
         st.rerun()
@@ -453,6 +579,7 @@ for category in all_categories:
 # NO SEARCH RESULTS
 # -----------------------------
 if query and not any_rendered:
+
     st.markdown(
         """
         <div class="no-match-box">
